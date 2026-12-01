@@ -3,9 +3,10 @@ import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 
 import 'screens/login_screen.dart';
-
 import 'services/auth_service.dart';
 import 'screens/home_screen.dart';
+import 'screens/admin/admin_dashboard.dart';
+import 'services/user_service.dart';
 
 
 Future<void> main() async {
@@ -39,8 +40,9 @@ class MyApp extends StatelessWidget {
     );
   }
 }
-
+/// Determines which screen the user should see based on authentication.
 class AuthGate extends StatelessWidget {
+  /// Creates the authentication gate.
   const AuthGate({super.key});
 
   @override
@@ -50,6 +52,7 @@ class AuthGate extends StatelessWidget {
     return StreamBuilder(
       stream: authService.authStateChanges,
       builder: (context, snapshot) {
+        /// Displays a loading indicator while checking authentication.
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
             body: Center(
@@ -58,11 +61,53 @@ class AuthGate extends StatelessWidget {
           );
         }
 
-        if (snapshot.hasData && snapshot.data != null) {
-          return const HomeScreen();
+        // Displays an error if authentication cannot be checked.
+        if (snapshot.hasError) {
+          return const Scaffold(
+            body: Center(
+              child: Text('Unable to verify your account.'),
+            ),
+          );
         }
 
-        return const LoginScreen();
+        final user = snapshot.data;
+
+        // Sends users who are not signed in to the login screen.
+        if (user == null) {
+          return const LoginScreen();
+        }
+
+        // Checks whether the authenticated user has admin access.
+        return FutureBuilder<bool>(
+          future: UserService().isAdmin(user.uid),
+          builder: (context, roleSnapshot) {
+            // Waits for the user's role to load.
+            if (roleSnapshot.connectionState == ConnectionState.waiting) {
+              return const Scaffold(
+                body: Center(
+                  child: CircularProgressIndicator(),
+                ),
+              );
+            }
+
+            // Displays an error if the role check fails.
+            if (roleSnapshot.hasError) {
+              return const Scaffold(
+                body: Center(
+                  child: Text('Unable to verify account permissions.'),
+                ),
+              );
+            }
+
+            // Sends administrators to the admin dashboard.
+            if (roleSnapshot.data == true) {
+              return const AdminDashboard();
+            }
+
+            // Sends regular users to the student home screen.
+            return const HomeScreen();
+          },
+        );
       },
     );
   }
