@@ -74,4 +74,22 @@ class RequestService {
       }).toList();
     });
   }
+
+  /// Retrieves all support requests from Firestore.
+  /// This stream is intended for administrators and updates
+  /// automatically whenever a request changes.
+  Stream<List<RequestModel>> getAllRequests() {
+    return _firestore
+        .collection('requests')
+        .snapshots()
+        .map((snapshot) {
+      return snapshot.docs.map((doc) {
+        return RequestModel.fromMap(
+          doc.id,
+          doc.data(),
+        );
+      }).toList();
+    });
+  }
+
 }
