@@ -306,7 +306,7 @@ class AdminDashboard extends StatelessWidget {
 
                 const SizedBox(height: 15),
 
-                // Displays the total number of submitted requests.
+                /// Displays the total number of submitted requests.
                 GridView.count(
                   crossAxisCount: 2,
                   shrinkWrap: true,
@@ -385,6 +385,7 @@ class AdminDashboard extends StatelessWidget {
                               color: Colors.grey.shade400,
                             ),
                             const SizedBox(height: 12),
+                            /// text for no requests being made yet
                             const Text(
                               'No Requests Yet',
                               style: TextStyle(

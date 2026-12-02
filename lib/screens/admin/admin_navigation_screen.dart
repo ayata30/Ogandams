@@ -22,7 +22,7 @@ class _AdminNavigationScreenState
 
   final List<Widget> _screens = [
     const AdminDashboard(),
-    const AdminRequestsScreen(),
+     AdminRequestsScreen(),
     const ProfileScreen(accountType: 'Administrator'),
   ];
 
