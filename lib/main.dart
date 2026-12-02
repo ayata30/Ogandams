@@ -4,9 +4,11 @@ import 'firebase_options.dart';
 
 import 'screens/login_screen.dart';
 import 'services/auth_service.dart';
-import 'screens/home_screen.dart';
-import 'screens/admin/admin_dashboard.dart';
+///import 'screens/home_screen.dart';
 import 'services/user_service.dart';
+
+import 'screens/student_navigation_screen.dart';
+import 'screens/admin/admin_navigation_screen.dart';
 
 
 Future<void> main() async {
@@ -101,11 +103,14 @@ class AuthGate extends StatelessWidget {
 
             // Sends administrators to the admin dashboard.
             if (roleSnapshot.data == true) {
-              return const AdminDashboard();
+              return const AdminNavigationScreen();
             }
 
+            return const StudentNavigationScreen();
+
+
             // Sends regular users to the student home screen.
-            return const HomeScreen();
+
           },
         );
       },
