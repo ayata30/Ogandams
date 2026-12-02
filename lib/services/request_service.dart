@@ -92,4 +92,25 @@ class RequestService {
     });
   }
 
+  /// Updates the status of a student support request.
+  ///
+  /// Administrators can approve or reject pending requests.
+  Future<void> updateRequestStatus({
+    required String requestId,
+    required String status,
+  }) async {
+    // Only allow valid request statuses.
+    if (status != 'Approved' && status != 'Rejected') {
+      throw ArgumentError('Invalid request status.');
+    }
+
+    // Update the request document in Firestore.
+    await _firestore
+        .collection('requests')
+        .doc(requestId)
+        .update({
+      'status': status,
+    });
+  }
+
 }
