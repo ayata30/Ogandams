@@ -9,6 +9,9 @@ class AdminRequestsScreen extends StatelessWidget {
   /// Creates the administrator requests screen.
    AdminRequestsScreen({super.key});
 
+
+
+
   final RequestService _requestService = RequestService();
 
   /// Returns a color based on the request status.
@@ -42,97 +45,51 @@ class AdminRequestsScreen extends StatelessWidget {
   }
 
   /// Updates the status of a request in Firestore.
-  Future<void> _updateStatus(
-      BuildContext context,
-      String requestId,
-      String status,
-      ) async {
-    String? nextSteps;
+   Future<void> _updateStatus(
+       BuildContext context,
+       String requestId,
+       String status,
+       ) async {
+     String? nextSteps;
 
-    // Ask the administrator for instructions when approving.
-    if (status == 'Approved') {
-      final controller = TextEditingController();
+     if (status == 'Approved') {
+       nextSteps = await showDialog<String>(
+         context: context,
+         builder: (dialogContext) {
+           return const _ApprovalInstructionsDialog();
+         },
+       );
 
-      nextSteps = await showDialog<String>(
-        context: context,
-        builder: (dialogContext) {
-          return AlertDialog(
-            title: const Text('Approve Request'),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Provide instructions explaining what '
-                      'the student/ user should do next.',
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: controller,
-                  maxLines: 4,
-                  decoration: const InputDecoration(
-                    labelText: 'Next Steps',
-                    hintText:
-                    'Example: Provide an xyz ID or send Zelle details.',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(dialogContext);
-                },
-                child: const Text('Cancel'),
-              ),
-              FilledButton(
-                onPressed: () {
-                  Navigator.pop(
-                    dialogContext,
-                    controller.text.trim(),
-                  );
-                },
-                child: const Text('Approve'),
-              ),
-            ],
-          );
-        },
-      );
+       // Stop if the administrator cancels.
+       if (nextSteps == null) return;
+     }
 
-      controller.dispose();
+     try {
+       await _requestService.updateRequestStatus(
+         requestId: requestId,
+         status: status,
+         nextSteps: nextSteps,
+       );
 
-      // Do not approve if the administrator cancels.
-      if (nextSteps == null) return;
-    }
+       if (!context.mounted) return;
 
+       ScaffoldMessenger.of(context).showSnackBar(
+         SnackBar(
+           content: Text('Request $status successfully!'),
+           backgroundColor: Colors.green.shade700,
+         ),
+       );
+     } catch (error) {
+       if (!context.mounted) return;
 
-    try {
-      await _requestService.updateRequestStatus(
-        requestId: requestId,
-        status: status,
-        nextSteps: nextSteps,
-      );
-
-      if (!context.mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Request $status successfully!'),
-          backgroundColor: Colors.green.shade700,
-        ),
-      );
-    } catch (error) {
-      if (!context.mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Unable to update request: $error'),
-          backgroundColor: Colors.red.shade700,
-        ),
-      );
-    }
-  }
+       ScaffoldMessenger.of(context).showSnackBar(
+         SnackBar(
+           content: Text('Unable to update request: $error'),
+           backgroundColor: Colors.red.shade700,
+         ),
+       );
+     }
+   }
 
   /// Builds a badge showing the current request status.
   Widget _buildStatusBadge(String status) {
@@ -561,6 +518,68 @@ class AdminRequestsScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+class _ApprovalInstructionsDialog extends StatefulWidget {
+  const _ApprovalInstructionsDialog();
+
+  @override
+  State<_ApprovalInstructionsDialog> createState() =>
+      _ApprovalInstructionsDialogState();
+}
+
+class _ApprovalInstructionsDialogState
+    extends State<_ApprovalInstructionsDialog> {
+  final TextEditingController _controller =
+  TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Approve Request'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Provide instructions explaining what '
+                'the student should do next.',
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _controller,
+            maxLines: 4,
+            decoration: const InputDecoration(
+              labelText: 'Next Steps',
+              hintText: 'Explain what the student should do next.',
+              border: OutlineInputBorder(),
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () {
+            Navigator.of(context).pop();
+          },
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () {
+            Navigator.of(context).pop(
+              _controller.text.trim(),
+            );
+          },
+          child: const Text('Approve'),
+        ),
+      ],
     );
   }
 }
