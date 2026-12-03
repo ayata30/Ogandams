@@ -78,75 +78,129 @@ class MyRequestsScreen extends StatelessWidget {
 
   }
 
+  /// Displays administrator instructions for approved requests.
+  Widget _buildNextSteps(RequestModel request) {
+    final instructions = request.nextSteps?.trim();
+
+    if (request.status != 'Approved' ||
+        instructions == null ||
+        instructions.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.green.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: Colors.green.withValues(alpha: 0.3),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(
+                Icons.check_circle_outline,
+                color: Colors.green,
+              ),
+              SizedBox(width: 8),
+              Text(
+                'Your Next Steps',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(instructions),
+        ],
+      ),
+    );
+  }
+
+
   /// Builds an individual support request card.
   Widget _buildRequestCard(RequestModel request) {
   final statusColor = _getStatusColor(request.status);
 
-  return Container(
-  margin: const EdgeInsets.only(bottom: 16),
-  padding: const EdgeInsets.all(18),
-  decoration: BoxDecoration(
-  color: Colors.white,
-  borderRadius: BorderRadius.circular(16),
-  border: Border.all(color: Colors.grey.shade200),
-  boxShadow: [
-  BoxShadow(
-  color: Colors.black.withValues(alpha: 0.03),
-  blurRadius: 8,
-  offset: const Offset(0, 3),
-  ),
-  ],
-  ),
-  child: Column(
-  crossAxisAlignment: CrossAxisAlignment.start,
-  children: [
-  // Category and status.
-  Row(
-  children: [
-  Container(
-  padding: const EdgeInsets.all(10),
-  decoration: BoxDecoration(
-  color: const Color(0xFF426B55).withValues(alpha: 0.1),
-  borderRadius: BorderRadius.circular(12),
-  ),
-  child: Icon(
-  _getCategoryIcon(request.category),
-  color: const Color(0xFF426B55),
-  size: 23,
-  ),
-  ),
-  const Spacer(),
-  Container(
-  padding: const EdgeInsets.symmetric(
-  horizontal: 12,
-  vertical: 7,
-  ),
-  decoration: BoxDecoration(
-  color: statusColor.withValues(alpha: 0.1),
-  borderRadius: BorderRadius.circular(20),
-  ),
-  child: Row(
-  mainAxisSize: MainAxisSize.min,
-  children: [
-  Icon(
-  Icons.circle,
-  color: statusColor,
-  size: 8,
-  ),
-  const SizedBox(width: 6),
-  Text(
-  request.status,
-  style: TextStyle(
-  color: statusColor,
-  fontWeight: FontWeight.bold,
-  fontSize: 12,
-  ),
-  ),
-  ],
-  ),
-  ),
-  ],
-  ),
+
+      return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: Colors.grey.shade200),
+      boxShadow: [
+      BoxShadow(
+      color: Colors.black.withValues(alpha: 0.03),
+      blurRadius: 8,
+      offset: const Offset(0, 3),
+      ),
+      ],
+      ),
+      child: Column(
+
+        crossAxisAlignment: CrossAxisAlignment.start,
+       children: [
+         Text(request.title),
+         Text(request.description),
+
+         _buildNextSteps(request),
+      // Category and status.
+      Row(
+      children: [
+      Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+      color: const Color(0xFF426B55).withValues(alpha: 0.1),
+      borderRadius: BorderRadius.circular(12),
+      ),
+      child: Icon(
+      _getCategoryIcon(request.category),
+      color: const Color(0xFF426B55),
+      size: 23,
+      ),
+      ),
+      const Spacer(),
+      Container(
+      padding: const EdgeInsets.symmetric(
+      horizontal: 12,
+      vertical: 7,
+      ),
+      decoration: BoxDecoration(
+      color: statusColor.withValues(alpha: 0.1),
+      borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+      Icon(
+      Icons.circle,
+      color: statusColor,
+      size: 8,
+      ),
+      const SizedBox(width: 6),
+      Text(
+      request.status,
+      style: TextStyle(
+      color: statusColor,
+      fontWeight: FontWeight.bold,
+      fontSize: 12,
+      ),
+      ),
+      ],
+      ),
+      ),
+      ],
+      ),
 
   const SizedBox(height: 16),
 

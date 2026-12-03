@@ -11,6 +11,7 @@ class RequestModel {
   final String description;
   final double? amount; /// request amount
   final String status;
+  final String? nextSteps;
   final DateTime? createdAt; /// when the request was created
 
   RequestModel({
@@ -19,6 +20,7 @@ class RequestModel {
     required this.title,
     required this.category,
     required this.description,
+    this.nextSteps,
     this.amount,
     this.status = 'Pending',  /// the status of the request first starts as pending
     this.createdAt,
@@ -35,6 +37,7 @@ class RequestModel {
       'amount': amount,
       'status': status,
       'createdAt': createdAt,
+      'nextSteps': nextSteps,
     };
   }
 
@@ -52,6 +55,7 @@ class RequestModel {
       amount: (map['amount'] as num?)?.toDouble(),
       status: map['status'] ?? 'Pending',
       createdAt: (map['createdAt'] as dynamic)?.toDate(),
+      nextSteps: map['nextSteps'],
     );
   }
 }

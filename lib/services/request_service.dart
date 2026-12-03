@@ -24,6 +24,7 @@ class RequestService {
     required String description,
     double? amount,
 
+
     /// Throws an Exception if no user is currently authenticated.
   }) async {
     final user = _auth.currentUser;
@@ -98,19 +99,29 @@ class RequestService {
   Future<void> updateRequestStatus({
     required String requestId,
     required String status,
+    String? nextSteps,
+
   }) async {
     // Only allow valid request statuses.
     if (status != 'Approved' && status != 'Rejected') {
       throw ArgumentError('Invalid request status.');
     }
+    final Map<String, dynamic> updates = {
+      'status': status,
+    };
+
+    if (status == 'Approved') {
+      updates['nextSteps'] = nextSteps?.trim() ?? '';
+    } else {
+      updates['nextSteps'] = FieldValue.delete();
+    }
+
 
     // Update the request document in Firestore.
     await _firestore
         .collection('requests')
         .doc(requestId)
-        .update({
-      'status': status,
-    });
+        .update(updates);
   }
 
 }

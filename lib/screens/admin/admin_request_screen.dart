@@ -47,10 +47,71 @@ class AdminRequestsScreen extends StatelessWidget {
       String requestId,
       String status,
       ) async {
+    String? nextSteps;
+
+    // Ask the administrator for instructions when approving.
+    if (status == 'Approved') {
+      final controller = TextEditingController();
+
+      nextSteps = await showDialog<String>(
+        context: context,
+        builder: (dialogContext) {
+          return AlertDialog(
+            title: const Text('Approve Request'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Provide instructions explaining what '
+                      'the student/ user should do next.',
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: controller,
+                  maxLines: 4,
+                  decoration: const InputDecoration(
+                    labelText: 'Next Steps',
+                    hintText:
+                    'Example: Provide an xyz ID or send Zelle details.',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(dialogContext);
+                },
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: () {
+                  Navigator.pop(
+                    dialogContext,
+                    controller.text.trim(),
+                  );
+                },
+                child: const Text('Approve'),
+              ),
+            ],
+          );
+        },
+      );
+
+      controller.dispose();
+
+      // Do not approve if the administrator cancels.
+      if (nextSteps == null) return;
+    }
+
+
     try {
       await _requestService.updateRequestStatus(
         requestId: requestId,
         status: status,
+        nextSteps: nextSteps,
       );
 
       if (!context.mounted) return;
